@@ -2,25 +2,27 @@ import {createClient} from '@supabase/supabase-js'
 import {mountAccess} from './access.js'
 import {mountAdmin} from './admin.js'
 import {validate,uniquePaths} from './logic.js'
+import {decodePhoto} from './photos.js'
 
 const bucket='estrellas-2027',table='estrellas_2027'
 const publicURL=import.meta.env.VITE_PUBLIC_URL || 'https://alejonavas24.github.io/bajo-las-estrellas-2027/'
 
 async function reduce(file) {
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Elige una foto JPG, PNG o WebP de hasta 20 MB.')
-  const bitmap=await createImageBitmap(file).catch(()=>null)
-  if(!bitmap)throw Error('No se puede leer esta foto.')
+  const bitmap=await decodePhoto(file)
   try{
     const canvas=document.createElement('canvas')
-    const ratio=Math.min(1,1920/Math.max(bitmap.width,bitmap.height))
-    canvas.width=Math.max(1,Math.round(bitmap.width*ratio))
-    canvas.height=Math.max(1,Math.round(bitmap.height*ratio))
+    const width=bitmap.naturalWidth||bitmap.width
+    const height=bitmap.naturalHeight||bitmap.height
+    const ratio=Math.min(1,1920/Math.max(width,height))
+    canvas.width=Math.max(1,Math.round(width*ratio))
+    canvas.height=Math.max(1,Math.round(height*ratio))
     const ctx=canvas.getContext('2d')
     ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.87))
     if(!blob||blob.size>8388608)throw Error('Prueba con una foto más pequeña.')
     return blob
-  } finally {bitmap.close()}
+  } finally {bitmap.close?.()}
 }
 
 export async function start(root,activation,{base,publicKey,gate,story}){

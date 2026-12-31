@@ -1,0 +1,5 @@
+project_id = "estrellas-2027"
+
+[functions.regalo-2027]
+# Los invitados no tienen cuenta. La función valida su invitación y la hora antes de leer la carta.
+verify_jwt = false

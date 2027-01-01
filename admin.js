@@ -50,7 +50,7 @@ export function mountAdmin(root, api) {
         <div class="intro">
           <div><div class="eyebrow">${icon('lock')} Panel privado</div>
           <h1>Tu regalo de Año Nuevo</h1>
-          <p>Se abre el 1 de enero de 2027 a las 00:00, hora de Colombia.</p></div>
+          <p>La carta y las fotos ya se pueden ver con la invitación.<br>La canción y el bono se abren el 1 de enero de 2027 a las 00:00, hora de Colombia.</p></div>
           <button type="button" class="share" data-action="share">${icon('link')} Copiar invitación</button>
         </div>
         <div class="layout">
@@ -210,7 +210,7 @@ export function mountAdmin(root, api) {
         <label>Tu número de WhatsApp<input type="tel" data-field="phone" placeholder="+57 300 123 4567" autocomplete="tel"></label>
         <p>Incluye el indicativo del país. Quien tenga la invitación podrá ver tu número al abrir el regalo.</p>
         <label>Mensaje que ella podrá enviarte<textarea data-field="message" rows="3"></textarea></label>
-        <p>El cupón siempre estará disponible. Ella decide cuándo enviar el mensaje.</p>`
+        <p>Desde medianoche, ella podrá usar el bono tantas veces como quiera. Ella decide cuándo enviar el mensaje.</p>`
     }
     editor.querySelectorAll('[data-field]').forEach(el => {
       el.value = (chapter || data)[el.dataset.field] || ''

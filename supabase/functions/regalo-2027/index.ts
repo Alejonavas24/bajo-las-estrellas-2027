@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.99.2'
-import { release, phase } from './time.mjs'
+import { release, guestPayload } from './time.mjs'
 const headers = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'content-type, apikey, authorization, x-client-info',
@@ -46,23 +46,21 @@ Deno.serve(async (req: Request) => {
       if (!claimed) { await db.auth.admin.deleteUser(owner);return fail() }
       return reply({ok:true})
     }
-    if (body.action !== 'read') return fail()
-    // El servidor nunca acepta una hora enviada por el navegador.
-    const state = phase(now)
-    if (state === 'locked') return reply({...clock,state})
+    if (body.action !== 'read' && body.action !== 'finale') return fail()
     const {data,error} = await row().select('story').eq('id',1).eq('invitation',body.token).maybeSingle()
     if(error) throw error
     if(!data) return fail()
-    const story = data.story
-    if (!story?.chapters?.length) return reply({...clock,state:'empty'})
-    const paths: string[] = [...new Set<string>(story.chapters.flatMap((chapter: {photos:string[]})=>chapter.photos))]
+    // Solo la hora del servidor determina si ya se pueden enviar los datos del final.
+    const payload = guestPayload(data.story, Date.now(), body.action)
+    if (!('story' in payload)) return reply(payload)
+    const paths: string[] = [...new Set<string>(payload.story.chapters.flatMap((chapter: {photos:string[]})=>chapter.photos))]
     const urls: Record<string,string> = {}
     for(let i=0;i<paths.length;i+=40) {
       const {data:signed,error:signError} = await db.storage.from(bucket).createSignedUrls(paths.slice(i,i+40),3600)
       if(signError) throw signError
       for (const item of signed||[]) if(item.path && item.signedUrl) urls[item.path]=item.signedUrl
     }
-    return reply({...clock,state,story,urls})
+    return reply({...payload,urls})
   } catch {
     return reply({error:'Vuelve a intentarlo en un momento.'},503)
   }

@@ -171,7 +171,7 @@ function finale(page, songUrl, whatsappUrl, preview) {
   }
 }
 
-export function showStory(root, {data,photoUrl,preview,songUrl,whatsappUrl,position,onPosition}) {
+export function showStory(root, {data,photoUrl,preview,songUrl,whatsappUrl,position,onPosition,countdown}) {
   const chapters = Array.isArray(data?.chapters) ? data.chapters : []
   const story = element('div')
   story.className = 'story'
@@ -179,8 +179,25 @@ export function showStory(root, {data,photoUrl,preview,songUrl,whatsappUrl,posit
   const backdrop = night()
   story.append(backdrop,scroll)
   root.replaceChildren(story)
+  let leaveWait
   function render(idx, user = true) {
+    leaveWait?.()
+    leaveWait = null
     const end = idx === chapters.length
+    if (end && countdown && !preview) {
+      story.hidden = true
+      const holder = element('div','waiting')
+      root.append(holder)
+      const stop = countdown(holder, () => render(Math.max(0,idx-1)), links => {
+        songUrl = links.songUrl
+        whatsappUrl = links.whatsappUrl
+        countdown = null
+        render(idx)
+      })
+      leaveWait = () => { stop(); holder.remove(); story.hidden = false }
+      if (user) onPosition?.(idx)
+      return
+    }
     const ch = chapters[idx]
     const page = element('article',end ? 'final' : 'chapter')
     const label = end ? 'Para ti' : 'Capítulo ' + String(idx + 1).padStart(2,'0')
@@ -213,5 +230,5 @@ export function showStory(root, {data,photoUrl,preview,songUrl,whatsappUrl,posit
     }
   }
   render(Number.isInteger(position) ? Math.min(Math.max(0,position),chapters.length) : 0, false)
-  return () => story.remove()
+  return () => { leaveWait?.(); story.remove() }
 }

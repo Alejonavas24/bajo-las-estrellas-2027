@@ -7,8 +7,8 @@ Una cuenta regresiva de Año Nuevo, una historia por capítulos y una canción p
 1. Abre una sola vez tu acceso privado de activación y elige un usuario y una contraseña. Vuelve a entrar desde el [panel](https://alejonavas24.github.io/bajo-las-estrellas-2027/#admin).
 2. Añade capítulos, títulos, fotos y cartas. Usa **Guardar** después de editar. Las fotos se optimizan antes de subirlas. Puedes reorganizarlas y verlas completas al tocarlas.
 3. Abre **Canción y cupón**. Pega el enlace HTTPS de una pista de Spotify o un video de YouTube, indica tu número de WhatsApp con el código de país y escribe el mensaje.
-4. Prueba **Vista previa**. La invitación real seguirá bloqueada hasta el 1 de enero de 2027 a las 00:00 de Colombia.
-5. Guarda los cambios y usa **Copiar invitación**. Comparte ese enlace completo solo con la persona elegida. La portada por sí sola permite ver el reloj. Quien tenga la invitación podrá ver los capítulos y el teléfono después de la apertura.
+4. Prueba **Vista previa** para revisar incluso la canción y el bono antes de medianoche.
+5. Guarda los cambios y usa **Copiar invitación**. Comparte ese enlace completo solo con la persona elegida. Cualquiera que lo tenga podrá leer la carta y ver las fotos desde ahora. Al final de la historia, el contador reserva la canción y el bono hasta el 1 de enero de 2027 a las 00:00 de Colombia.
 
 El enlace de WhatsApp solo prepara el mensaje. El cupón puede volver a usarse todas las veces que se quiera. Los datos guardados se actualizan sin publicar otra versión del código.
 
@@ -23,6 +23,6 @@ Usa Node.js 22.12 o posterior. Ejecuta `npm ci`. Copia `.env.example` en `.env.l
 
 ## Backend
 
-Los archivos de supabase/ describen la tabla, sus políticas, el depósito privado de fotos y la función regalo-2027. En el proyecto en uso ya están instalados. La función valida la invitación y comprueba la hora del servidor antes de entregar los textos y firmar enlaces temporales de las fotos. El acceso administrativo utiliza Supabase Auth con un alias interno de usuario. La activación de un solo uso se invalida al elegir la contraseña. Por seguridad, el enlace de activación, la invitación y las fotos personales deben quedar fuera del repositorio, de incidencias y de capturas públicas.
+Los archivos de supabase/ describen la tabla, sus políticas, el depósito privado de fotos y la función regalo-2027. En el proyecto en uso ya están instalados. La función valida la invitación antes de entregar los capítulos y firmar enlaces temporales de las fotos. Solo entrega la canción, el teléfono y el mensaje de WhatsApp cuando la hora del servidor alcanza las 05:00 UTC del 1 de enero de 2027. El acceso administrativo utiliza Supabase Auth con un alias interno de usuario. La activación de un solo uso se invalida al elegir la contraseña. Por seguridad, el enlace de activación, la invitación y las fotos personales deben quedar fuera del repositorio, de incidencias y de capturas públicas.
 
 La prueba de medianoche se puede hacer en un navegador aislado simulando las respuestas de reloj y lectura. No adelantes la fecha de la función en producción. El panel cuenta con vista previa privada para recorrer los capítulos sin cambiarla.

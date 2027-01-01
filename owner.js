@@ -55,6 +55,7 @@ export async function start(root,activation,{base,publicKey,gate,story}){
   function panel(row){
     panelRoute()
     const cache=new Map()
+    const uploads=new Set()
     const photoUrl=async path=>{
       if(cache.get(path)?.end>Date.now())return cache.get(path).url
       const {data,error}=await storage.createSignedUrl(path,3600)
@@ -64,13 +65,14 @@ export async function start(root,activation,{base,publicKey,gate,story}){
     }
     let dispose
     dispose=mountAdmin(root,{
-      data:row.story,photoUrl,
+      data:row.story,hasSaved:row.revision>0,photoUrl,
       invitation:()=>publicURL+'#regalo='+row.invitation,
       upload:async file=>{
         const blob=await reduce(file)
         const path=crypto.randomUUID()+(blob.type==='image/webp'?'.webp':'.png')
         const {error}=await storage.upload(path,blob,{contentType:blob.type,upsert:false})
         if(error)throw Error('No se pudo subir la imagen. Revisa tu conexión y tu sesión.')
+        uploads.add(path)
         return path
       },
       save:async data=>{
@@ -80,9 +82,18 @@ export async function start(root,activation,{base,publicKey,gate,story}){
         if(error)throw Error('No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.')
         if(!updated)throw Error('Tu sesión caducó o hay cambios en otra pestaña. Copia tu texto y vuelve a entrar.')
         const keep=new Set(uniquePaths(data))
-        const removed=uniquePaths(row.story).filter(p=>!keep.has(p))
+        const previous=new Set([...uniquePaths(row.story),...uploads])
         row.story=data;row.revision=updated.revision
-        if(removed.length)storage.remove(removed).catch(()=>{})
+        uploads.clear()
+        const removed=[...previous].filter(p=>!keep.has(p))
+        if(removed.length){
+          const result=await storage.remove(removed).catch(()=>null)
+          if(!result || result.error){
+            removed.forEach(path=>uploads.add(path))
+            return 'Historia guardada. Algunas fotos quedaron en el almacenamiento privado. Vuelve a guardar para reintentar.'
+          }
+          removed.forEach(path=>cache.delete(path))
+        }
       },
       preview:async data=>{
         const overlay=document.createElement('dialog')

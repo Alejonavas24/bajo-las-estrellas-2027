@@ -26,10 +26,11 @@ const action = (key, label, disabled = false, index = '') =>
 export function mountAdmin(root, api) {
   const data = structuredClone(api.data)
   const chapters = data.chapters
-  if (!chapters.length) chapters.push(newChapter())
+  if (!chapters.length && !api.hasSaved) chapters.push(newChapter())
+  const removedChapters = []
   if (!data.message) data.message = 'Amor, vengo a reclamar mi beso de Año Nuevo ❤️'
   // A null selection refers to the dedication and the reusable coupon.
-  let selected = 0
+  let selected = chapters.length ? 0 : null
   let dirty = false
   let busy = false
   let confirmation
@@ -57,12 +58,18 @@ export function mountAdmin(root, api) {
             <div class="nav-top"><h2>La historia</h2><button data-action="add" type="button" class="add">${icon('plus')} Añadir capítulo</button></div>
             <nav aria-label="Capítulos y final"></nav>
           </aside>
-          <section class="editor" aria-label="Editar historia"></section>
+          <div class="editing">
+            <div class="removed" hidden>
+              <span role="status"></span>
+              <button type="button" data-action="undo-delete">Deshacer</button>
+            </div>
+            <section class="editor" aria-label="Editar historia"></section>
+          </div>
         </div>
       </div>
       <div role="alert" class="notice" hidden></div>
-      <dialog aria-labelledby="confirm-heading">
-        <h2 id="confirm-heading"></h2><p></p>
+      <dialog aria-labelledby="confirm-heading" aria-describedby="confirm-details">
+        <h2 id="confirm-heading"></h2><p id="confirm-details"></p>
         <input aria-label="Enlace de invitación" readonly hidden>
         <div class="line"><button type="button" data-action="cancel">Cancelar</button><button type="button" data-action="confirm" class="share"></button></div>
       </dialog>
@@ -85,6 +92,7 @@ export function mountAdmin(root, api) {
     confirmation = fn
     $('dialog h2').textContent = heading
     $('dialog p').textContent = body
+    dialog.classList.toggle('destructive', accept === 'Eliminar capítulo')
     $('dialog [data-action="confirm"]').textContent = accept
     const input = $('dialog input')
     input.hidden = !url
@@ -170,11 +178,20 @@ export function mountAdmin(root, api) {
   }
   function render() {
     renderNavigation()
+    const removed = removedChapters.at(-1)
+    $('.removed').hidden = !removed
+    $('.removed span').textContent = removed ? 'Quitaste ' + removed.label + '. Pulsa Guardar para aplicar el cambio.' : ''
+    $('[data-action="preview"]').disabled = !chapters.length
+    $('[data-action="share"]').disabled = !chapters.length
     const chapter = chapters[selected]
     if (chapter) {
       editor.innerHTML = `
-        <div class="row"><div class="eyebrow">Capítulo ${number(selected)}</div>
-          <div class="line">${action('up', 'Subir capítulo', selected === 0)}${action('down','Bajar capítulo',selected === chapters.length-1)}${action('delete','Eliminar capítulo')}</div></div>
+        <div class="row chapter-tools">
+          <div class="line"><div class="eyebrow">Capítulo ${number(selected)}</div>
+            ${action('up', 'Subir capítulo', selected === 0)}${action('down','Bajar capítulo',selected === chapters.length-1)}
+          </div>
+          <button type="button" class="remove-chapter" data-action="remove-chapter">${icon('delete')} Eliminar capítulo</button>
+        </div>
         <label>Título del capítulo<input data-field="title" placeholder="Las tardes contigo"></label>
         <div class="photos"><div class="row"><strong>Fotografías</strong></div>
           <div class="gallery"></div>
@@ -185,6 +202,7 @@ export function mountAdmin(root, api) {
       renderPhotos()
     } else {
       editor.innerHTML = `
+        ${chapters.length ? '' : '<div class="empty-chapters"><strong>Tu historia aún no tiene capítulos.</strong><p>Añade uno para poder ver y compartir el regalo.</p><button type="button" data-action="add" class="add">'+icon('plus')+' Añadir capítulo</button></div>'}
         <div class="eyebrow">El final de la historia</div>
         <h2>${icon('music')} La primera canción del año</h2>
         <label>Enlace de Spotify o YouTube<input type="url" data-field="song" placeholder="https://open.spotify.com/track/…" spellcheck="false"></label>
@@ -264,7 +282,7 @@ export function mountAdmin(root, api) {
     catch { ask('Copia la invitación', 'Selecciona el enlace y cópialo.', 'Listo', () => {}, url) }
   }
   function share() {
-    const incomplete = chapters.some(c=>!c.title.trim() || !c.letter.trim() || !c.photos.length)
+    const incomplete = !chapters.length || chapters.some(c=>!c.title.trim() || !c.letter.trim() || !c.photos.length)
       || ![data.phone,data.song,data.message].every(value=>value?.trim())
     const notes = []
     if (dirty) notes.push('Los cambios sin guardar no aparecerán en el regalo.')
@@ -309,29 +327,50 @@ export function mountAdmin(root, api) {
           break
         }
         case 'delete':
-          if (idx !== '') {
-            ask('¿Quitar esta foto?', 'La foto se retirará del capítulo al guardar.', 'Quitar', () => {
-              chapter.photos.splice(Number(idx),1)
-              renderPhotos()
-              changed()
-            })
-          } else {
-            ask('¿Eliminar este capítulo?', 'Se quitarán su texto y sus fotos de la historia al guardar.', 'Eliminar', () => {
-              chapters.splice(selected,1)
-              if (!chapters.length) chapters.push(newChapter())
-              goTo(Math.min(selected,chapters.length-1))
-              changed()
-            })
-          }
+          ask('¿Quitar esta foto?', 'La foto se retirará del capítulo al guardar.', 'Quitar', () => {
+            chapter.photos.splice(Number(idx),1)
+            renderPhotos()
+            changed()
+          })
           break
+        case 'remove-chapter': {
+          const index = selected
+          const title = chapter.title.trim()
+          const label = title ? '«'+title+'»' : 'el capítulo '+number(index)
+          const count = chapter.photos.length
+          const photos = count === 1 ? ' y su foto' : count ? ' y sus '+count+' fotos' : ''
+          const last = chapters.length === 1 ? ' Es el último capítulo. El regalo quedará en espera hasta que añadas otro.' : ''
+          ask('¿Eliminar el capítulo '+number(index)+'?', 'Al guardar, se eliminará '+label+' con su texto'+photos+'.'+last, 'Eliminar capítulo', () => {
+            removedChapters.push({index, chapter, label})
+            chapters.splice(index,1)
+            goTo(chapters.length ? Math.min(index,chapters.length-1) : null)
+            changed()
+            $('[data-action="undo-delete"]').focus()
+          })
+          break
+        }
+        case 'undo-delete': {
+          if (!removedChapters.length) break
+          if (chapters.length >= 24) return tell('Solo caben 24 capítulos en la historia.', true)
+          const {index,chapter:restored} = removedChapters.pop()
+          const to = Math.min(index,chapters.length)
+          chapters.splice(to,0,restored)
+          goTo(to)
+          changed()
+          $('[data-field="title"]').focus()
+          break
+        }
         case 'upload': $('.picker').click(); break
         case 'share': await share(); break
         case 'preview': await api.preview(structuredClone(data)); break
         case 'save':
           await pending('Guardando…', async () => {
-            await api.save(structuredClone(data))
+            const warning = await api.save(structuredClone(data))
+            removedChapters.length = 0
+            $('.removed').hidden = true
+            $('.removed span').textContent = ''
             changed(false)
-            tell('Cambios guardados.')
+            tell(warning || 'Cambios guardados.', Boolean(warning))
           })
           break
         case 'logout':

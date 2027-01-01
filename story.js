@@ -1,3 +1,5 @@
+import { spotifyTrack } from './logic.js'
+
 const glyphs = {
   moon: 'M21.5 14A9.7 9.7 0 0 1 10 2.5 9.7 9.7 0 1 0 21.5 14Z',
   prev: 'm14.5 5-7 7 7 7',
@@ -156,7 +158,19 @@ function gallery(photos, photoUrl, title) {
 
 function finale(page, songUrl, whatsappUrl, preview) {
   const heading = element('h1','dedication','La primera canción que te dedico en 2027')
-  const song = external('listen',songUrl,'Escuchar la canción','music')
+  page.append(heading)
+  const track = spotifyTrack(songUrl)
+  if (track) {
+    const player = element('iframe','player')
+    player.title = 'La primera canción del año en Spotify'
+    player.referrerPolicy = 'no-referrer'
+    player.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+    player.allowFullscreen = true
+    player.loading = 'lazy'
+    player.src = track.embed
+    page.append(player)
+  }
+  const song = external('listen',track?.href || songUrl,track ? 'Abrir en Spotify' : 'Escuchar la canción','music')
   const ticket = element('section','ticket')
   const head = element('div','ticket-top')
   head.append(icon('heart'), 'Vale por')
@@ -164,7 +178,7 @@ function finale(page, songUrl, whatsappUrl, preview) {
   const claim = external('claim',whatsappUrl,'Canjear mi beso','plane')
   ticket.append(head, coupon, element('p',null,'Y todos los que quieras después.'), claim,
     element('div','stub','Besos ilimitados  ·  Sin vencimiento'))
-  page.append(heading,song,ticket)
+  page.append(song,ticket)
   if (preview && (!songUrl || !whatsappUrl)) {
     const missing = [!songUrl && 'el enlace de la canción',!whatsappUrl && 'el número de WhatsApp'].filter(Boolean)
     page.append(element('p','note','Para probarlo, añade '+missing.join(' y ')+ ' en tu panel.'))

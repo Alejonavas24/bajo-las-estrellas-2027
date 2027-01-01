@@ -206,6 +206,7 @@ export function mountAdmin(root, api) {
         <div class="eyebrow">El final de la historia</div>
         <h2>${icon('music')} La primera canción del año</h2>
         <label>Enlace de Spotify o YouTube<input type="url" data-field="song" placeholder="https://open.spotify.com/track/…" spellcheck="false"></label>
+        <p>Para mostrar el reproductor, pega el enlace de la canción que empieza por open.spotify.com. Los enlaces cortos y los de YouTube se abren con un botón.</p>
         <hr><h2>${icon('heart')} Un beso, cada vez que quiera</h2>
         <label>Tu número de WhatsApp<input type="tel" data-field="phone" placeholder="+57 300 123 4567" autocomplete="tel"></label>
         <p>Incluye el indicativo del país. Quien tenga la invitación podrá ver tu número al abrir el regalo.</p>

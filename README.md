@@ -10,6 +10,8 @@ Una cuenta regresiva de Año Nuevo, una historia por capítulos y una canción p
 4. Prueba **Vista previa** para revisar incluso la canción y el bono antes de medianoche.
 5. Guarda los cambios y usa **Copiar invitación**. Comparte ese enlace completo solo con la persona elegida. Cualquiera que lo tenga podrá leer la carta y ver las fotos desde ahora. Al final de la historia, el contador reserva la canción y el bono hasta el 1 de enero de 2027 a las 00:00 de Colombia.
 
+Para mostrar el reproductor, en Spotify elige **Compartir → Copiar enlace de la canción** y pega el enlace de `open.spotify.com/track/…` en el panel. Los enlaces regionales como `open.spotify.com/intl-es/track/…` también sirven. Spotify decide cuánto audio puede escuchar cada persona. El botón **Abrir en Spotify** permite ir a la canción si solo suena una muestra. Los enlaces cortos y los de YouTube conservan el botón externo. El reproductor se carga al ver el final desbloqueado o en la vista previa privada.
+
 El enlace de WhatsApp solo prepara el mensaje. El cupón puede volver a usarse todas las veces que se quiera. Los datos guardados se actualizan sin publicar otra versión del código.
 
 ## Desarrollo y publicación

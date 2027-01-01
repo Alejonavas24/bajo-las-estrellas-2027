@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {duration,music,whatsApp,validate} from '../logic.js'
+import {duration,music,spotifyTrack,whatsApp,validate} from '../logic.js'
 import {release,phase,guestPayload} from '../supabase/functions/regalo-2027/time.mjs'
 
 const chapter={id:'1',title:'Un día',letter:'Recuerdo',photos:['foto.webp']}
@@ -43,6 +43,22 @@ test('Los segundos se redondean hacia arriba hasta llegar a la hora',()=>{
 test('Solo se abren enlaces HTTPS de Spotify o YouTube',()=>{
   for(const url of ['https://open.spotify.com/intl-es/track/prueba','https://youtu.be/prueba','https://music.youtube.com/watch?v=prueba','https://www.youtube.com/watch?v=prueba']) assert.equal(music(url),url)
   for(const url of ['javascript:void(0)','https://youtu.be.example.org/prueba','https://example.org','https://user@youtube.com/watch?v=prueba','https://youtube.com/']) assert.equal(music(url),'')
+})
+test('El reproductor y su botón solo reciben el identificador de la canción',()=>{
+  const id='abc123DEF456ghi789JKL0'
+  const href='https://open.spotify.com/track/'+id
+  const embed='https://open.spotify.com/embed/track/'+id
+  for(const url of [href,embed+'/',href+'?si=privado#dato','https://open.spotify.com/intl-es/track/'+id+'?utm_source=share']){
+    assert.deepEqual(spotifyTrack(url),{href,embed})
+  }
+})
+test('El reproductor excluye otros dominios, enlaces cortos, listas y rutas inválidas',()=>{
+  for(const url of ['','https://spotify.link/demo','https://youtu.be/demo','https://open.spotify.com/playlist/abc',
+    'http://open.spotify.com/track/demo','https://open.spotify.com.ejemplo.org/track/demo',
+    'https://usuario@open.spotify.com/track/demo','https://open.spotify.com:1234/track/demo',
+    'https://open.spotify.com/track/demo%2Fextra','https://open.spotify.com/track/demo/extra']) {
+    assert.equal(spotifyTrack(url),null)
+  }
 })
 test('El cupón se puede volver a usar y conserva el texto',()=>{
   const message='Mi beso & otro más ❤️'

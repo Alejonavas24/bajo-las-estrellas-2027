@@ -226,6 +226,18 @@
   box-shadow:0 5px 22px #f5b76f16;
 }
 .story .st-dedication {max-width:15ch;line-height:1.05;}
+.story .st-player {
+  width:min(100%,377px);
+  height:152px;
+  flex:none;
+  border:0;
+  border-radius:12px;
+  background:#19192f;
+}
+.story .st-player + .st-listen {margin-top:-6px;}
+@media(max-width:319px) {
+  .story article.st-final {padding-inline:max(0px,calc((100% - 280px)/2));}
+}
 .story .st-ticket {
   --cut:10px;
   --stub-height:45px;

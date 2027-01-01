@@ -4,18 +4,31 @@ export function duration(milliseconds) {
   const parts = [Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60]
   return [days,...parts].map(n=>String(n).padStart(2,'0'))
 }
+function spotifyId(url) {
+  if(url.hostname !== 'open.spotify.com') return ''
+  return url.pathname.match(/^\/(?:intl-[a-zA-Z-]+\/)?(?:embed\/)?track\/([a-zA-Z0-9]+)\/?$/)?.[1] || ''
+}
 export function music(input) {
   try {
     const url = new URL(input.trim())
     if(url.protocol !== 'https:' || url.username || url.password || url.port) return ''
     const host = url.hostname.toLowerCase()
-    if(host==='open.spotify.com' && /^\/(intl-[a-zA-Z-]+\/)?(embed\/)?track\/[a-zA-Z0-9]+\/?$/.test(url.pathname)) return url.href
+    if(spotifyId(url)) return url.href
     if(['spotify.link','spotify.app.link'].includes(host) && url.pathname.length>1) return url.href
     if(host==='youtu.be' && /^\/[\w-]+\/?$/.test(url.pathname)) return url.href
     if(['www.youtube.com','music.youtube.com','m.youtube.com','youtube.com'].includes(host) &&
       ((url.pathname==='/watch' && url.searchParams.get('v')) || /^\/(shorts|live|embed)\/[\w-]+/.test(url.pathname))) return url.href
   } catch {}
   return ''
+}
+export function spotifyTrack(input) {
+  const href = music(input)
+  const id = href && spotifyId(new URL(href))
+  if(!id) return null
+  return {
+    embed: 'https://open.spotify.com/embed/track/' + id,
+    href: 'https://open.spotify.com/track/' + id
+  }
 }
 export function whatsApp(phone,message){
   if(!/^[+()\s.0-9-]+$/.test(phone))return ''

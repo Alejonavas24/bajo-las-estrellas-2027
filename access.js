@@ -31,7 +31,7 @@ function passwordField(id, label, autocomplete) {
     </div>`;
 }
 
-export function mountAccess(root, { activate, submit }) {
+export function mountAccess(root, { activate, previewFinal, submit }) {
   const action = activate ? 'Crear mi acceso' : 'Iniciar sesión';
   const page = document.createElement('section');
   page.className = 'access';
@@ -42,7 +42,7 @@ export function mountAccess(root, { activate, submit }) {
       <h1 id="access-title">Bajo las estrellas</h1>
       <p class="access-intro">${activate
         ? 'Crea tu acceso privado. Este enlace de activación solo se puede usar una vez.'
-        : 'Entra para preparar tu regalo.'}</p>
+        : previewFinal ? 'Inicia sesión para ver la canción y el bono antes de medianoche.' : 'Entra para preparar tu regalo.'}</p>
       <form novalidate>
         <div class="access-field">
           <label for="access-user">Usuario</label>

@@ -30,7 +30,7 @@ export function mountAdmin(root, api) {
   const removedChapters = []
   if (!data.message) data.message = 'Amor, vengo a reclamar mi beso de Año Nuevo ❤️'
   // A null selection refers to the dedication and the reusable coupon.
-  let selected = chapters.length ? 0 : null
+  let selected = chapters.length && !api.previewFinal ? 0 : null
   let dirty = false
   let busy = false
   let confirmation
@@ -211,7 +211,8 @@ export function mountAdmin(root, api) {
         <label>Tu número de WhatsApp<input type="tel" data-field="phone" placeholder="+57 300 123 4567" autocomplete="tel"></label>
         <p>Incluye el indicativo del país. Quien tenga la invitación podrá ver tu número al abrir el regalo.</p>
         <label>Mensaje que ella podrá enviarte<textarea data-field="message" rows="3"></textarea></label>
-        <p>Desde medianoche, ella podrá usar el bono tantas veces como quiera. Ella decide cuándo enviar el mensaje.</p>`
+        <p>Desde medianoche, ella podrá usar el bono tantas veces como quiera. Ella decide cuándo enviar el mensaje.</p>
+        <div class="foot"><button type="button" data-action="preview-final">${icon('eye')} Ver el final</button></div>`
     }
     editor.querySelectorAll('[data-field]').forEach(el => {
       el.value = (chapter || data)[el.dataset.field] || ''
@@ -363,7 +364,8 @@ export function mountAdmin(root, api) {
         }
         case 'upload': $('.picker').click(); break
         case 'share': await share(); break
-        case 'preview': await api.preview(structuredClone(data)); break
+        case 'preview':
+        case 'preview-final': await api.preview(structuredClone(data), key === 'preview-final'); break
         case 'save':
           await pending('Guardando…', async () => {
             const warning = await api.save(structuredClone(data))
@@ -382,5 +384,8 @@ export function mountAdmin(root, api) {
     } catch (e) { tell(e.message || 'No se pudo completar la acción.', true) }
   })
   render()
+  if (api.previewFinal) {
+    api.preview(structuredClone(data), true).catch(error => tell(error.message, true))
+  }
   return dispose
 }

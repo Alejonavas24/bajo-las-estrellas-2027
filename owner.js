@@ -25,7 +25,7 @@ async function reduce(file) {
   } finally {bitmap.close?.()}
 }
 
-export async function start(root,activation,{base,publicKey,gate,story}){
+export async function start(root,activation,{base,publicKey,gate,story,previewFinal}){
   const supa=createClient(base,publicKey,{auth:{detectSessionInUrl:false,storageKey:'estrellas-autor-2027'}})
   const storage=supa.storage.from(bucket)
   const panelRoute=()=>history.replaceState(null,'',location.pathname+'#admin')
@@ -36,7 +36,7 @@ export async function start(root,activation,{base,publicKey,gate,story}){
     return data
   }
   function login(){
-    mountAccess(root,{activate:!!activation,submit:async(user,password)=>{
+    mountAccess(root,{activate:!!activation,previewFinal,submit:async(user,password)=>{
       if(activation){
         try{await gate('activate',{token:activation,user,password})}
         catch(e){
@@ -53,7 +53,7 @@ export async function start(root,activation,{base,publicKey,gate,story}){
     }})
   }
   function panel(row){
-    panelRoute()
+    if(!previewFinal)panelRoute()
     const cache=new Map()
     const uploads=new Set()
     const photoUrl=async path=>{
@@ -65,7 +65,7 @@ export async function start(root,activation,{base,publicKey,gate,story}){
     }
     let dispose
     dispose=mountAdmin(root,{
-      data:row.story,hasSaved:row.revision>0,photoUrl,
+      data:row.story,hasSaved:row.revision>0,photoUrl,previewFinal,
       invitation:()=>publicURL+'#regalo='+row.invitation,
       upload:async file=>{
         const blob=await reduce(file)
@@ -95,16 +95,16 @@ export async function start(root,activation,{base,publicKey,gate,story}){
           removed.forEach(path=>cache.delete(path))
         }
       },
-      preview:async data=>{
+      preview:async (data,startAtFinal=false)=>{
         const overlay=document.createElement('dialog')
         overlay.className='preview-shell';overlay.setAttribute('aria-label','Vista previa privada')
         overlay.innerHTML='<button type="button" class="preview-close" aria-label="Cerrar vista previa" title="Volver al panel">×</button><div class="preview-content"></div>'
         document.body.append(overlay)
         overlay.querySelector('button').onclick=()=>overlay.close()
         let clean
-        overlay.onclose=()=>{clean?.();overlay.remove()}
+        overlay.onclose=()=>{clean?.();overlay.remove();if(previewFinal)panelRoute()}
         overlay.showModal()
-        try{clean=await story(overlay.querySelector('.preview-content'),data,photoUrl,true)}
+        try{clean=await story(overlay.querySelector('.preview-content'),data,photoUrl,{preview:true,startAtFinal})}
         catch{overlay.close();throw Error('No se pudo abrir la vista previa.')}
       },
       logout:async()=>{

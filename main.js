@@ -19,10 +19,10 @@ function links(data) {
   return {songUrl:music(data.song || ''),whatsappUrl:whatsApp(data.phone || '',data.message || '')}
 }
 
-export async function story(container,data,photoUrl,preview=false,countdown){
+export async function story(container,data,photoUrl,{preview=false,startAtFinal=false,countdown}={}){
   const {showStory} = await import('./story.js')
   const key='regalo-2027-pagina'
-  let position=0
+  let position=preview && startAtFinal ? data.chapters.length : 0
   if(!preview) try { position=Math.min(data.chapters.length,Math.max(0,Number(sessionStorage.getItem(key))||0)) } catch {}
   return showStory(container,{data,photoUrl,preview,position,countdown,...links(data),
     onPosition:i=>{ if(!preview) try{sessionStorage.setItem(key,String(i))}catch{} }
@@ -154,7 +154,7 @@ function invite(token){
       target=document.createElement('div')
       target.className='reader'
       root.append(target)
-      await story(target,result.story,photoUrl,false,countdown)
+      await story(target,result.story,photoUrl,{countdown})
       stop();root.replaceChildren(target)
       try{sessionStorage.setItem('regalo-2027-visto','1')}catch{}
     }catch(e){
@@ -174,6 +174,7 @@ if(!publicKey?.startsWith('sb_publishable_')) errorPage()
 else if(fragment.has('admin')||fragment.has('activar')){
   document.title='Mi panel · Bajo las estrellas'
   const activation=fragment.get('activar')
-  import('./owner.js').then(m=>m.start(root,activation,{gate,story,base,publicKey})).catch(errorPage)
+  const previewFinal=!activation && fragment.get('admin')==='final'
+  import('./owner.js').then(m=>m.start(root,activation,{gate,story,base,publicKey,previewFinal})).catch(errorPage)
 }else invite(fragment.get('regalo'))
 window.addEventListener('hashchange',()=>location.reload())
